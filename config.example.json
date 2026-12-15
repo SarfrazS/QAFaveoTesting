@@ -1,0 +1,6 @@
+{
+  "app_name": "QAFaveoTesting",
+  "environment": "staging",
+  "timeout_seconds": 30,
+  "retries": 2
+}
