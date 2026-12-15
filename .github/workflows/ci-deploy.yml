@@ -19,6 +19,8 @@ concurrency:
 jobs:
   test-and-build:
     runs-on: ubuntu-latest
+    outputs:
+      pages_ready: ${{ steps.pages.outcome == 'success' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,7 +31,10 @@ jobs:
           python-version: "3.12"
 
       - name: Run unit tests and build report site
-        run: python scripts/build_site.py
+        run: |
+          python scripts/build_site.py
+          echo "## Unit Test Run Passed" >> "$GITHUB_STEP_SUMMARY"
+          echo "Generated \`dist/index.html\` for commit \`${GITHUB_SHA::7}\`." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload test report artifact
         uses: actions/upload-artifact@v4
@@ -38,17 +43,21 @@ jobs:
           path: dist/
 
       - name: Setup Pages
+        id: pages
         if: github.event_name != 'pull_request'
+        continue-on-error: true
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Upload GitHub Pages artifact
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && steps.pages.outcome == 'success'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist/
 
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && needs.test-and-build.outputs.pages_ready == 'true'
     needs: test-and-build
     runs-on: ubuntu-latest
     environment:
