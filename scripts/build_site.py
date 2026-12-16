@@ -93,7 +93,49 @@ def render_html(passed: bool, total_tests: int, test_output: str, modules: list[
     <p>Result: <strong id="result">-</strong></p>
   </div>
 
+  <div class="card">
+    <h2>Interactive <code>rmm_windows</code> Checker (Issue #6)</h2>
+    <div>
+      <label>Platform:
+        <select id="rmmPlatform">
+          <option value="windows">windows</option>
+          <option value="linux">linux</option>
+          <option value="darwin">darwin</option>
+        </select>
+      </label>
+      <label>Provider:
+        <select id="rmmProvider">
+          <option value="mesh">mesh</option>
+          <option value="anydesk">anydesk</option>
+          <option value="zoho">zoho</option>
+          <option value="teamviewer">teamviewer</option>
+        </select>
+      </label>
+      <label>Zoho Windows URL: <input id="rmmZohoUrl" type="text" value="https://assist.zoho.com/download?file_type=msi" size="34"></label>
+      <button onclick="checkRmm()">Check Support</button>
+    </div>
+    <p>Supported: <strong id="rmmResult">-</strong></p>
+  </div>
+
   <script>
+    function checkRmm() {{
+      const platform = document.getElementById("rmmPlatform").value;
+      const provider = document.getElementById("rmmProvider").value;
+      const zohoUrl = document.getElementById("rmmZohoUrl").value.trim();
+      const map = {{
+        mesh: ["linux", "darwin", "mac", "windows"],
+        anydesk: ["linux", "windows"],
+        teamviewer: ["linux"]
+      }};
+      let supported = false;
+      if (provider === "zoho") {{
+        supported = platform === "linux" || (platform === "windows" && zohoUrl.length > 0);
+      }} else {{
+        supported = (map[provider] || []).includes(platform);
+      }}
+      document.getElementById("rmmResult").textContent = supported ? "YES (supported)" : "NO (unsupported)";
+    }}
+
     function runOp() {{
       const a = parseFloat(document.getElementById("valA").value);
       const b = parseFloat(document.getElementById("valB").value);
